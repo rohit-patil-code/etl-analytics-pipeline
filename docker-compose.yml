@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: etl_postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: etl_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Automatically initialize database schemas on startup
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d etl_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  etl_api:
+    build: .
+    container_name: etl_flask_api
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=etl_analytics
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - PRODUCT_API_URL=https://fakestoreapi.com/products
+      - FLASK_PORT=5000
+      - FLASK_ENV=development
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    driver: local

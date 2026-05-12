@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# Logs and runtime databases
+*.log
+etl_pipeline.log
+
+# Ignore exported analytical CSV files if desired, but keep sample data folder
+# Uncomment below if you do not wish to push output files to GitHub
+# data/exports/
+# data/raw/
+# data/processed/
+
+# IDEs and OS files
+.vscode/
+.idea/
+.DS_Store
